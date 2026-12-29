@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mridul Sikarwar — UI/UX Designer</title>
+  <meta name="description" content="Portfolio of Mridul Sikarwar, a UI/UX designer specializing in user research, wireframing, design systems, interactive prototyping, and semantic HTML/CSS." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            alabaster: '#F7F6F2',
+            surface: '#FFFFFF',
+            ink: '#141413',
+            muted: '#5A5A56',
+            line: '#E2DFD7',
+            terracotta: '#D94E28',
+            teal: '#1B6B5A',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --alabaster: #F7F6F2;
+      --surface: #FFFFFF;
+      --ink: #141413;
+      --muted: #5A5A56;
+      --line: #E2DFD7;
+      --terracotta: #D94E28;
+      --teal: #1B6B5A;
+    }
+
+    html {
+      background-color: var(--alabaster);
+      color: var(--ink);
+    }
+
+    body {
+      background-color: var(--alabaster);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Subtle tactile paper grain overlay (pointer-events: none) */
+    .paper-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--terracotta);
+      outline-offset: 2px;
+    }
+
+    .drawer-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+    }
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer-panel {
+      transform: translateX(100%);
+      transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .drawer-backdrop.is-open .drawer-panel {
+      transform: translateX(0);
+    }
+
+    /* Tactile lift + subtle editorial tilt */
+    .work-card {
+      transition: border-color 200ms ease, transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 220ms ease;
+    }
+    .work-card:hover {
+      border-color: var(--ink);
+      transform: translateY(-4px) rotate(-0.35deg);
+      box-shadow: 0 14px 28px -18px rgba(20, 20, 19, 0.28);
+    }
+    .work-card:nth-child(2):hover {
+      transform: translateY(-4px) rotate(0.3deg);
+    }
+
+    .capability-card {
+      transition: border-color 180ms ease, transform 180ms ease;
+    }
+    .capability-card:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Detail Lens overlays inside the hero specimen */
+    .lens-layer {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+    }
+    [data-lens="grid"] .lens-grid,
+    [data-lens="spacing"] .lens-spacing,
+    [data-lens="contrast"] .lens-contrast {
+      opacity: 1;
+    }
+
+    .toast {
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media print {
+      body > *:not(#resume-modal) {
+        display: none !important;
+      }
+      .paper-grain {
+        display: none !important;
+      }
+      #resume-modal {
+        display: block !important;
+        position: static !important;
+        background: #FFFFFF !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-alabaster text-ink selection:bg-terracotta/15 selection:text-ink">
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <!-- Sticky Minimal Header -->
+  <header class="sticky top-0 z-30 bg-alabaster/90 backdrop-blur-md border-b border-line">
+    <div class="max-w-6xl mx-auto px-6 sm:px-10 h-16 flex items-center justify-between gap-6">
+      <a href="#top" class="text-sm font-semibold tracking-tight text-ink hover:text-terracotta transition-colors">
+        Mridul Sikarwar
+      </a>
+
+      <nav aria-label="Primary navigation" class="flex items-center gap-4 sm:gap-6 text-sm">
+        <a href="#work" class="text-muted hover:text-ink transition-colors">Work</a>
+        <a href="#skills" class="text-muted hover:text-ink transition-colors">Capabilities</a>
+        <button
+          type="button"
+          id="nav-resume-btn"
+          class="px-3.5 py-1.5 rounded-lg border border-line bg-surface text-ink text-xs font-medium hover:border-teal hover:text-teal transition-colors cursor-pointer"
+        >
+          Resume
+        </button>
+        <button
+          type="button"
+          data-copy-email
+          data-email="mridul.sikarwar.design@gmail.com"
+          class="hidden sm:inline-flex items-center text-xs font-mono text-muted hover:text-terracotta transition-colors cursor-pointer"
+        >
+          Email
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section with Interactive Detail Lens Specimen -->
+    <section class="max-w-6xl mx-auto px-6 sm:px-10 pt-14 sm:pt-20 pb-16 sm:pb-20 border-b border-line">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div class="lg:col-span-7">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-line bg-surface text-xs font-mono text-muted mb-5">
+            <span class="w-2 h-2 rounded-full bg-teal"></span>
+            UI/UX Designer · Fresher (0–1 yr)
+            <span class="text-line">|</span>
+            <span class="text-terracotta">Detail-first</span>
+          </div>
+
+          <h1 class="font-serif text-4xl sm:text-5xl lg:text-[3.4rem] font-medium tracking-[-0.025em] leading-[1.06] text-ink mb-6">
+            Thoughtful interfaces backed by research, systems, and front-end craft.
+          </h1>
+
+          <p class="text-base sm:text-lg text-muted leading-relaxed max-w-2xl mb-8">
+            I’m Mridul Sikarwar. I design clear user flows, scalable Figma component libraries, and accessible HTML/CSS prototypes with close attention to micro-details.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <a
+              href="#work"
+              class="inline-flex items-center px-5 py-3 rounded-xl bg-ink text-surface text-sm font-medium hover:bg-terracotta transition-colors"
+            >
+              View Selected Work
+            </a>
+            <button
+              type="button"
+              id="hero-resume-btn"
+              class="inline-flex items-center px-5 py-3 rounded-xl border border-line bg-surface text-ink text-sm font-medium hover:border-teal hover:text-teal transition-colors cursor-pointer"
+            >
+              Download / Print Resume
+            </button>
+            <button
+              type="button"
+              data-copy-email
+              data-email="mridul.sikarwar.design@gmail.com"
+              class="inline-flex items-center px-4 py-3 rounded-xl text-sm text-muted hover:text-ink transition-colors cursor-pointer"
+            >
+              Copy Email
+            </button>
+          </div>
+        </div>
+
+        <!-- Hero Specimen + Interactive Detail Lens -->
+        <div class="lg:col-span-5">
+          <div id="hero-specimen" data-lens="off" class="rounded-2xl border border-line bg-surface overflow-hidden shadow-[0_12px_30px_-24px_rgba(20,20,19,0.35)]">
+            <div class="px-4 py-3 bg-[#EFECE4] border-b border-line flex items-center justify-between gap-2">
+              <span class="text-[11px] font-mono text-ink font-medium">Detail Lens</span>
+              <div class="inline-flex items-center gap-1" role="group" aria-label="Toggle hero detail lens">
+                <button type="button" data-lens-btn="off" class="px-2 py-0.5 rounded text-[11px] font-mono cursor-pointer bg-ink text-surface">Off</button>
+                <button type="button" data-lens-btn="grid" class="px-2 py-0.5 rounded text-[11px] font-mono cursor-pointer text-muted hover:text-ink">Grid</button>
+                <button type="button" data-lens-btn="spacing" class="px-2 py-0.5 rounded text-[11px] font-mono cursor-pointer text-muted hover:text-ink">Spacing</button>
+                <button type="button" data-lens-btn="contrast" class="px-2 py-0.5 rounded text-[11px] font-mono cursor-pointer text-muted hover:text-ink">Contrast</button>
+              </div>
+            </div>
+
+            <div class="relative p-5 bg-surface">
+              <!-- Specimen UI Card -->
+              <div class="rounded-xl border border-line bg-alabaster p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-mono uppercase tracking-wider text-teal font-medium">Token Specimen</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-terracotta/10 text-terracotta">8pt Scale</span>
+                </div>
+                <div class="flex items-baseline justify-between gap-3">
+                  <p class="font-serif text-xl text-ink">Fare Summary</p>
+                  <p class="font-mono text-sm text-ink tabular-nums">₹214.00</p>
+                </div>
+                <p class="text-xs text-muted leading-relaxed">
+                  Optical baseline alignment, 44px tap targets, and verified AA/AAA pairs across interactive states.
+                </p>
+                <div class="pt-1 flex items-center gap-2">
+                  <span class="inline-flex items-center px-3 py-1.5 rounded-lg bg-ink text-surface text-xs font-medium">Pay via UPI</span>
+                  <span class="inline-flex items-center px-3 py-1.5 rounded-lg border border-teal/30 bg-teal/10 text-teal text-xs font-mono">Split 3×</span>
+                </div>
+              </div>
+
+              <!-- Overlay 1: 8pt Grid & Alignment Guides -->
+              <div class="lens-layer lens-grid absolute inset-0 p-5 pointer-events-none">
+                <div class="w-full h-full rounded-xl border border-dashed border-teal/70 grid grid-cols-4 gap-2 p-2 bg-teal/[0.03]">
+                  <div class="border-x border-teal/30"></div>
+                  <div class="border-x border-teal/30"></div>
+                  <div class="border-x border-teal/30"></div>
+                  <div class="border-x border-teal/30"></div>
+                </div>
+              </div>
+
+              <!-- Overlay 2: Spacing Rulers -->
+              <div class="lens-layer lens-spacing absolute inset-0 p-5 pointer-events-none flex flex-col justify-between">
+                <div class="flex items-center justify-between text-[10px] font-mono text-terracotta">
+                  <span class="px-1.5 py-0.5 rounded bg-surface/95 border border-terracotta/40">p-16 (2×8)</span>
+                  <span class="px-1.5 py-0.5 rounded bg-surface/95 border border-terracotta/40">gap-12</span>
+                </div>
+                <div class="flex items-center justify-center">
+                  <span class="px-2 py-0.5 rounded bg-surface/95 border border-terracotta/50 text-[10px] font-mono text-terracotta">min-h 44px</span>
+                </div>
+              </div>
+
+              <!-- Overlay 3: Contrast Badges -->
+              <div class="lens-layer lens-contrast absolute inset-0 p-5 pointer-events-none flex flex-col justify-between">
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2 py-0.5 rounded bg-ink text-surface text-[10px] font-mono">AAA 15.8:1</span>
+                  <span class="px-2 py-0.5 rounded bg-teal text-surface text-[10px] font-mono">AA 6.4:1</span>
+                  <span class="px-2 py-0.5 rounded bg-terracotta text-surface text-[10px] font-mono">AA 4.6:1</span>
+                </div>
+                <span class="self-end px-2 py-0.5 rounded bg-surface/95 border border-line text-[10px] font-mono text-muted">WCAG Verified</span>
+              </div>
+            </div>
+
+            <div id="lens-caption" class="px-4 py-2.5 border-t border-line bg-alabaster text-[11px] font-mono text-muted flex items-center justify-between">
+              <span>Inspection mode: Off</span>
+              <span class="text-teal">1440px / 375px ready</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Selected Case Studies -->
+    <section id="work" class="max-w-6xl mx-auto px-6 sm:px-10 py-16 sm:py-24 border-b border-line">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <p class="text-xs font-mono uppercase tracking-wider text-terracotta mb-2">Selected Work</p>
+          <h2 class="font-serif text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-ink">
+            Three case studies, inspectable end to end.
+          </h2>
+        </div>
+        <p class="text-sm text-muted max-w-sm">
+          Toggle Before / After on any card, or open the 7-part drawer with a live component-state inspector.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- 01 Mobile App Redesign -->
+        <article class="work-card rounded-2xl border border-line bg-surface overflow-hidden flex flex-col">
+          <div class="p-4 bg-[#EFECE4]/70 border-b border-line">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-terracotta/10 text-terracotta">01 · Mobile</span>
+              <div class="inline-flex rounded-lg border border-line bg-surface p-0.5 text-[11px] font-mono" role="group" aria-label="Commute case study view">
+                <button type="button" data-ba-toggle="transit" data-mode="after" class="px-2 py-0.5 rounded-md bg-ink text-surface cursor-pointer">After</button>
+                <button type="button" data-ba-toggle="transit" data-mode="before" class="px-2 py-0.5 rounded-md text-muted hover:text-ink cursor-pointer">Before</button>
+              </div>
+            </div>
+
+            <button type="button" data-open-case="transit" class="w-full text-left cursor-pointer" aria-label="Open Commute and Split-Bill Checkout case study">
+              <svg id="svg-transit" viewBox="0 0 360 186" class="w-full h-auto rounded-xl border border-line bg-surface" role="img" aria-label="Mobile app redesign mockup">
+                <rect width="360" height="186" fill="#FFFFFF" />
+                <rect x="18" y="16" width="146" height="154" rx="14" fill="#F7F6F2" stroke="#141413" stroke-width="1.2" />
+                <text x="32" y="40" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#141413">Group Fare Split</text>
+                <text x="32" y="57" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#1B6B5A">3 Riders · 1-Tap UPI</text>
+                <text x="32" y="92" font-family="Fraunces, serif" font-size="22" fill="#141413">₹214</text>
+                <rect x="32" y="108" width="118" height="1" fill="#E2DFD7" />
+                <rect x="32" y="122" width="118" height="32" rx="8" fill="#141413" />
+                <text x="64" y="142" font-family="Inter, sans-serif" font-size="9" font-weight="500" fill="#FFFFFF">Pay via UPI</text>
+
+                <rect x="180" y="26" width="162" height="134" rx="12" fill="#FFFFFF" stroke="#E2DFD7" />
+                <text x="194" y="50" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#D94E28">USABILITY IMPACT</text>
+                <text x="194" y="80" font-family="Inter, sans-serif" font-size="18" font-weight="600" fill="#141413">6 → 3 steps</text>
+                <text x="194" y="101" font-family="Inter, sans-serif" font-size="9.5" fill="#5A5A56">-40% completion time</text>
+                <text x="194" y="119" font-family="Inter, sans-serif" font-size="9.5" fill="#1B6B5A">5/5 moderated tests</text>
+                <rect x="194" y="133" width="128" height="6" rx="3" fill="#E2DFD7" />
+                <rect x="194" y="133" width="102" height="6" rx="3" fill="#1B6B5A" />
+              </svg>
+            </button>
+          </div>
+
+          <button type="button" data-open-case="transit" class="p-6 text-left flex-1 flex flex-col justify-between gap-4 cursor-pointer group">
+            <div>
+              <h3 class="text-lg font-semibold text-ink group-hover:text-terracotta transition-colors mb-2">
+                Commute &amp; Split-Bill Checkout
+              </h3>
+              <p class="text-sm text-muted leading-relaxed">
+                Cut group settlement from 6 screens to 3 and reduced checkout friction after testing with 5 commuters.
+              </p>
+            </div>
+            <div class="pt-4 border-t border-line flex items-center justify-between text-xs font-mono text-muted">
+              <span>Research · Prototyping</span>
+              <span class="text-teal group-hover:text-terracotta transition-colors">Open Study →</span>
+            </div>
+          </button>
+        </article>
+
+        <!-- 02 Web App / SaaS Dashboard -->
+        <article class="work-card rounded-2xl border border-line bg-surface overflow-hidden flex flex-col">
+          <div class="p-4 bg-[#E6EFEA]/70 border-b border-line">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-teal/15 text-teal">02 · SaaS &amp; System</span>
+              <div class="inline-flex rounded-lg border border-line bg-surface p-0.5 text-[11px] font-mono" role="group" aria-label="Ledger case study view">
+                <button type="button" data-ba-toggle="ledger" data-mode="after" class="px-2 py-0.5 rounded-md bg-ink text-surface cursor-pointer">After</button>
+                <button type="button" data-ba-toggle="ledger" data-mode="before" class="px-2 py-0.5 rounded-md text-muted hover:text-ink cursor-pointer">Before</button>
+              </div>
+            </div>
+
+            <button type="button" data-open-case="ledger" class="w-full text-left cursor-pointer" aria-label="Open Clinic Expense and Ledger UI case study">
+              <svg id="svg-ledger" viewBox="0 0 360 186" class="w-full h-auto rounded-xl border border-line bg-surface" role="img" aria-label="SaaS dashboard mockup">
+                <rect width="360" height="186" fill="#FFFFFF" />
+                <rect x="16" y="16" width="328" height="154" rx="10" fill="#F7F6F2" stroke="#E2DFD7" />
+                <rect x="16" y="16" width="88" height="154" rx="10" fill="#FFFFFF" stroke="#E2DFD7" />
+                <text x="28" y="42" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#141413">Overview</text>
+                <rect x="24" y="54" width="72" height="22" rx="6" fill="#E6EFEA" />
+                <text x="32" y="68" font-family="Inter, sans-serif" font-size="8.5" font-weight="500" fill="#1B6B5A">Invoices</text>
+                <text x="28" y="96" font-family="Inter, sans-serif" font-size="8.5" fill="#5A5A56">Tokens</text>
+
+                <text x="120" y="42" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#141413">Clinic Billing Queue</text>
+                <rect x="120" y="55" width="210" height="32" rx="6" fill="#FFFFFF" stroke="#E2DFD7" />
+                <text x="130" y="74" font-family="Inter, sans-serif" font-size="8.5" fill="#141413">Lab Reagents</text>
+                <text x="280" y="74" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#141413">₹18,400</text>
+
+                <rect x="120" y="95" width="210" height="32" rx="6" fill="#FFFFFF" stroke="#E2DFD7" />
+                <text x="130" y="114" font-family="Inter, sans-serif" font-size="8.5" fill="#141413">ECG Calibration</text>
+                <text x="286" y="114" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#D94E28">Review</text>
+
+                <text x="120" y="152" font-family="JetBrains Mono, monospace" font-size="8" fill="#1B6B5A">36 variants · WCAG AA/AAA</text>
+              </svg>
+            </button>
+          </div>
+
+          <button type="button" data-open-case="ledger" class="p-6 text-left flex-1 flex flex-col justify-between gap-4 cursor-pointer group">
+            <div>
+              <h3 class="text-lg font-semibold text-ink group-hover:text-teal transition-colors mb-2">
+                Clinic Expense &amp; Ledger UI
+              </h3>
+              <p class="text-sm text-muted leading-relaxed">
+                Standardized 36 component states and tabular-numeral tables, cutting reconciliation errors by 34%.
+              </p>
+            </div>
+            <div class="pt-4 border-t border-line flex items-center justify-between text-xs font-mono text-muted">
+              <span>Design Systems · UI Craft</span>
+              <span class="text-teal group-hover:text-terracotta transition-colors">Open Study →</span>
+            </div>
+          </button>
+        </article>
+
+        <!-- 03 Responsive Landing Page + Coded Prototype -->
+        <article class="work-card rounded-2xl border border-line bg-surface overflow-hidden flex flex-col">
+          <div class="p-4 bg-[#F6E9E4]/80 border-b border-line">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-terracotta/15 text-terracotta">03 · Coded Spec</span>
+              <div class="inline-flex rounded-lg border border-line bg-surface p-0.5 text-[11px] font-mono" role="group" aria-label="Launch case study view">
+                <button type="button" data-ba-toggle="launch" data-mode="after" class="px-2 py-0.5 rounded-md bg-ink text-surface cursor-pointer">After</button>
+                <button type="button" data-ba-toggle="launch" data-mode="before" class="px-2 py-0.5 rounded-md text-muted hover:text-ink cursor-pointer">Before</button>
+              </div>
+            </div>
+
+            <button type="button" data-open-case="launch" class="w-full text-left cursor-pointer" aria-label="Open Responsive Launch and Handoff case study">
+              <svg id="svg-launch" viewBox="0 0 360 186" class="w-full h-auto rounded-xl border border-line bg-surface" role="img" aria-label="Responsive landing page and coded prototype mockup">
+                <rect width="360" height="186" fill="#FFFFFF" />
+                <rect x="18" y="18" width="218" height="150" rx="10" fill="#F7F6F2" stroke="#E2DFD7" />
+                <text x="34" y="52" font-family="Fraunces, serif" font-size="14" fill="#141413">Figma → HTML/CSS</text>
+                <rect x="34" y="68" width="142" height="7" rx="3.5" fill="#E2DFD7" />
+                <rect x="34" y="82" width="112" height="7" rx="3.5" fill="#E2DFD7" />
+                <rect x="34" y="108" width="88" height="28" rx="7" fill="#141413" />
+                <text x="54" y="126" font-family="Inter, sans-serif" font-size="8.5" font-weight="500" fill="#FFFFFF">Live Spec</text>
+
+                <rect x="252" y="44" width="90" height="124" rx="12" fill="#FFFFFF" stroke="#141413" stroke-width="1.2" />
+                <text x="264" y="70" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#141413">375px Grid</text>
+                <rect x="264" y="84" width="66" height="5" rx="2.5" fill="#E2DFD7" />
+                <rect x="264" y="95" width="52" height="5" rx="2.5" fill="#E2DFD7" />
+                <rect x="264" y="138" width="66" height="20" rx="6" fill="#1B6B5A" />
+              </svg>
+            </button>
+          </div>
+
+          <button type="button" data-open-case="launch" class="p-6 text-left flex-1 flex flex-col justify-between gap-4 cursor-pointer group">
+            <div>
+              <h3 class="text-lg font-semibold text-ink group-hover:text-terracotta transition-colors mb-2">
+                Responsive Launch &amp; Handoff
+              </h3>
+              <p class="text-sm text-muted leading-relaxed">
+                Authored a product launch layout in Figma and coded responsive breakpoints with 0.01 CLS and keyboard focus parity.
+              </p>
+            </div>
+            <div class="pt-4 border-t border-line flex items-center justify-between text-xs font-mono text-muted">
+              <span>HTML/CSS · Handoff</span>
+              <span class="text-teal group-hover:text-terracotta transition-colors">Open Study →</span>
+            </div>
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4-Column Capabilities Grid with Custom SVG Icons -->
+    <section id="skills" class="max-w-6xl mx-auto px-6 sm:px-10 py-16 sm:py-24 border-b border-line">
+      <div class="mb-10">
+        <p class="text-xs font-mono uppercase tracking-wider text-teal mb-2">Capabilities</p>
+        <h2 class="font-serif text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-ink">
+          How I work across the stack.
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="capability-card rounded-2xl border border-line bg-surface p-6 hover:border-terracotta">
+          <div class="w-9 h-9 rounded-xl bg-terracotta/10 text-terracotta flex items-center justify-center mb-4">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="M16 16l4.5 4.5" stroke-linecap="round" />
+            </svg>
+          </div>
+          <h3 class="text-base font-semibold text-ink mb-2">User Research &amp; Testing</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Moderated usability tests, heuristic audits, task flows, and actionable friction notes.
+          </p>
+        </div>
+
+        <div class="capability-card rounded-2xl border border-line bg-surface p-6 hover:border-teal">
+          <div class="w-9 h-9 rounded-xl bg-teal/10 text-teal flex items-center justify-center mb-4">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <rect x="3.5" y="4.5" width="7" height="15" rx="1.5" />
+              <rect x="13.5" y="4.5" width="7" height="6.5" rx="1.5" />
+              <rect x="13.5" y="13.5" width="7" height="6" rx="1.5" />
+            </svg>
+          </div>
+          <h3 class="text-base font-semibold text-ink mb-2">Prototyping &amp; Wireframing</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Low-to-high fidelity flows, interactive Figma prototypes, and edge-case states.
+          </p>
+        </div>
+
+        <div class="capability-card rounded-2xl border border-line bg-surface p-6 hover:border-terracotta">
+          <div class="w-9 h-9 rounded-xl bg-terracotta/10 text-terracotta flex items-center justify-center mb-4">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <path d="M12 3.5l8 4.5-8 4.5-8-4.5 8-4.5z" />
+              <path d="M4 12.5l8 4.5 8-4.5" stroke-linecap="round" />
+              <path d="M4 17l8 4.5 8-4.5" stroke-linecap="round" />
+            </svg>
+          </div>
+          <h3 class="text-base font-semibold text-ink mb-2">Design Systems</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Reusable variants, semantic tokens, 8pt spacing, and accessible contrast rules.
+          </p>
+        </div>
+
+        <div class="capability-card rounded-2xl border border-line bg-surface p-6 hover:border-teal">
+          <div class="w-9 h-9 rounded-xl bg-teal/10 text-teal flex items-center justify-center mb-4">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <path d="M8.5 8L4.5 12l4 4" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M15.5 8l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M13.5 6l-3 12" stroke-linecap="round" />
+            </svg>
+          </div>
+          <h3 class="text-base font-semibold text-ink mb-2">HTML &amp; CSS</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Semantic markup, CSS Grid/Flexbox, responsive polish, and developer-ready specs.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Concise About & Contact Footer -->
+    <footer id="about" class="max-w-6xl mx-auto px-6 sm:px-10 py-14">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-line">
+        <div class="md:col-span-7">
+          <p class="text-xs font-mono uppercase tracking-wider text-muted mb-2">About</p>
+          <p class="text-sm sm:text-base text-ink leading-relaxed max-w-xl">
+            Mridul Sikarwar is a fresher UI/UX designer focused on clear hierarchy, honest product copy, and smooth engineering handoffs. Ready for project assignments and full-time roles.
+          </p>
+        </div>
+        <div class="md:col-span-5 md:text-right flex flex-col md:items-end justify-between gap-3">
+          <button
+            type="button"
+            data-copy-email
+            data-email="mridul.sikarwar.design@gmail.com"
+            class="text-sm font-mono text-ink hover:text-terracotta underline underline-offset-4 cursor-pointer"
+          >
+            mridul.sikarwar.design@gmail.com
+          </button>
+          <div class="flex flex-wrap md:justify-end gap-5 text-xs font-mono text-muted">
+            <a href="https://linkedin.com" target="_blank" rel="noreferrer" class="hover:text-ink">LinkedIn</a>
+            <a href="https://github.com" target="_blank" rel="noreferrer" class="hover:text-ink">GitHub</a>
+            <button type="button" id="footer-resume-btn" class="hover:text-ink cursor-pointer">Resume</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs font-mono text-muted">
+        <span>© <span id="year">2026</span> Mridul Sikarwar</span>
+        <span>Hosted-ready single-file HTML/CSS</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- 7-Part Case Study Drawer -->
+  <div id="case-drawer" class="drawer-backdrop fixed inset-0 z-50 bg-ink/40 flex justify-end" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-panel w-full max-w-2xl bg-alabaster h-full border-l border-line overflow-y-auto flex flex-col">
+      <div class="sticky top-0 z-10 bg-alabaster/95 backdrop-blur-md border-b border-line px-6 sm:px-8 py-4 flex items-center justify-between gap-4">
+        <div>
+          <p id="drawer-meta" class="text-xs font-mono text-muted"></p>
+          <h2 id="drawer-title" class="text-xl font-semibold text-ink"></h2>
+        </div>
+        <button
+          type="button"
+          id="close-drawer-btn"
+          class="px-3 py-1.5 rounded-lg border border-line bg-surface text-xs font-medium text-ink hover:border-ink cursor-pointer"
+        >
+          Close
+        </button>
+      </div>
+      <div id="drawer-body" class="p-6 sm:p-8 space-y-7 text-sm leading-relaxed"></div>
+    </div>
+  </div>
+
+  <!-- Printable Resume Modal -->
+  <div id="resume-modal" class="hidden fixed inset-0 z-50 bg-ink/50 overflow-y-auto p-4 sm:p-8" role="dialog" aria-modal="true" aria-labelledby="resume-heading">
+    <div class="max-w-3xl mx-auto rounded-2xl border border-line bg-surface p-6 sm:p-10">
+      <div class="no-print flex items-center justify-between gap-4 pb-5 mb-7 border-b border-line">
+        <span class="text-xs font-mono uppercase tracking-wider text-muted">Printable Resume</span>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="print-resume-btn"
+            class="px-4 py-1.5 rounded-lg bg-ink text-surface text-xs font-medium hover:bg-terracotta transition-colors cursor-pointer"
+          >
+            Print / Save PDF
+          </button>
+          <button
+            type="button"
+            id="close-resume-btn"
+            class="px-3 py-1.5 rounded-lg border border-line text-xs font-medium text-ink hover:border-ink cursor-pointer"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+
+      <div class="border-b border-line pb-5 mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h2 id="resume-heading" class="text-3xl font-semibold text-ink">Mridul Sikarwar</h2>
+          <p class="text-sm text-muted mt-1">UI/UX Designer · User Research, Design Systems, Prototyping, HTML/CSS</p>
+        </div>
+        <p class="text-xs font-mono text-muted">mridul.sikarwar.design@gmail.com</p>
+      </div>
+
+      <div class="space-y-5 text-sm">
+        <div>
+          <h3 class="text-xs font-mono uppercase tracking-wider text-muted mb-1.5">Summary</h3>
+          <p class="text-ink">Fresher UI/UX designer building research-backed flows, accessible component systems, and clean front-end prototypes.</p>
+        </div>
+        <div>
+          <h3 class="text-xs font-mono uppercase tracking-wider text-muted mb-1.5">Projects</h3>
+          <ul class="list-disc pl-5 space-y-1.5 text-ink">
+            <li><strong>Commute &amp; Split-Bill Checkout</strong> — Reduced steps from 6 to 3 (-40% completion time).</li>
+            <li><strong>Clinic Expense &amp; Ledger UI</strong> — Standardized 36 component states and tabular-numeral tables.</li>
+            <li><strong>Responsive Launch &amp; Handoff</strong> — Figma-to-HTML/CSS breakpoints with 0.01 CLS.</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-xs font-mono uppercase tracking-wider text-muted mb-1.5">Skills</h3>
+          <p class="text-muted">Figma, Usability Testing, Wireframing, Design Systems, WCAG Contrast, Semantic HTML5, CSS Grid/Flexbox.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Copyable Email Toast -->
+  <div id="toast" class="toast fixed bottom-6 right-6 z-50 rounded-xl bg-ink text-surface px-4 py-2.5 text-xs font-mono" role="status" aria-live="polite">
+    <span id="toast-text">Copied to clipboard</span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const CASE_STUDIES = {
+        transit: {
+          meta: '01 · Sole Designer · 3 Weeks · Figma',
+          title: 'Commute & Split-Bill Checkout',
+          snapshot: 'Redesigned shared transit and cab settlement for commuters splitting fares after work.',
+          problem: 'Users dropped off when splitting bills required manual OTP re-entry and buried per-rider totals.',
+          insights: [
+            '4 of 5 users missed the equal-split option below the fold.',
+            'Duplicate confirmations created hesitation on spotty networks.',
+            'Upfront per-head totals cut calculation questions immediately.'
+          ],
+          wireframes: 'Replaced a 6-step wizard with a single summary card, inline split toggle, and direct UPI confirmation.',
+          tokens: 'Alabaster #F7F6F2 · Ink #171717 · Accent #B4432A · 8pt spacing · 44px touch targets.',
+          solution: 'Grouped rider chips, receipt breakdown, and retry feedback into one scannable vertical flow.',
+          reflection: 'Next, I would validate offline queue retry behavior across multi-bank UPI apps.'
+        },
+        ledger: {
+          meta: '02 · UI/UX Designer · 4 Weeks · Design System',
+          title: 'Clinic Expense & Ledger UI',
+          snapshot: 'Built a structured invoice and reimbursement workspace for diagnostic clinics.',
+          problem: 'Proportional numerals and inconsistent status badges slowed monthly vendor reconciliation.',
+          insights: [
+            'Staff scanned vendor names and amounts horizontally across rows.',
+            'Low-contrast badges were hard to read under bright monitor glare.',
+            'Missing disabled states caused accidental double-submissions.'
+          ],
+          wireframes: 'Introduced fixed-column tables, tabular numerals, and explicit row-level review states.',
+          tokens: 'JetBrains Mono tabular-nums · 1px #E4E1DA borders · AA/AAA contrast verified.',
+          solution: 'Paired keyboard-focusable filters with a compact drawer for line-item checks.',
+          reflection: 'Would add CSV column-mapping presets for accounting exports.'
+        },
+        launch: {
+          meta: '03 · Designer & Front-End · 2 Weeks · HTML/CSS',
+          title: 'Responsive Launch & Handoff',
+          snapshot: 'Translated a Figma product launch page directly into responsive HTML and CSS.',
+          problem: 'Fixed-height hero containers clipped text on narrow screens and omitted focus outlines.',
+          insights: [
+            'Longer headings wrapped unpredictably inside rigid boxes.',
+            'Focus rings needed explicit contrast in component specs.',
+            'Fluid padding prevented horizontal overflow at 375px.'
+          ],
+          wireframes: 'Defined responsive Grid/Flex breakpoints, min-height rules, and CSS custom properties.',
+          tokens: 'Inter + JetBrains Mono · 8pt rhythm · Print-ready resume stylesheet.',
+          solution: 'Verified every breakpoint and keyboard interaction before handoff.',
+          reflection: 'Would add automated visual regression checks in CI for future releases.'
+        }
+      };
+
+      const STATES = ['Default', 'Hover', 'Focus', 'Error', 'Disabled'];
+      const TOKEN_SPECS = {
+        Default: { radius: '8px', contrast: '15.8:1 (AAA)', padding: '8px 16px' },
+        Hover: { radius: '8px', contrast: '4.6:1 (AA)', padding: '8px 16px' },
+        Focus: { radius: '8px', contrast: '15.8:1 + 2px ring', padding: '8px 16px' },
+        Error: { radius: '8px', contrast: '4.6:1 (AA)', padding: '8px 16px' },
+        Disabled: { radius: '8px', contrast: 'Muted / inert', padding: '8px 16px' }
+      };
+
+      const BEFORE_SVG = {
+        transit: `
+          <rect width="360" height="186" fill="#FFFFFF" />
+          <rect x="18" y="16" width="324" height="154" rx="10" fill="#F7F6F2" stroke="#E2DFD7" />
+          <text x="34" y="44" font-family="JetBrains Mono, monospace" font-size="9" fill="#5A5A56">BEFORE · 6-STEP SPLIT</text>
+          <rect x="34" y="58" width="92" height="24" rx="4" fill="#FFFFFF" stroke="#E2DFD7" />
+          <rect x="134" y="58" width="92" height="24" rx="4" fill="#FFFFFF" stroke="#E2DFD7" />
+          <rect x="234" y="58" width="92" height="24" rx="4" fill="#FFFFFF" stroke="#E2DFD7" />
+          <text x="34" y="110" font-family="Inter, sans-serif" font-size="9.5" fill="#5A5A56">Manual OTP &amp; hidden rider totals</text>
+          <rect x="34" y="128" width="140" height="26" rx="4" fill="#E2DFD7" />
+          <text x="58" y="145" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#5A5A56">Step 1 of 6</text>
+        `,
+        ledger: `
+          <rect width="360" height="186" fill="#FFFFFF" />
+          <rect x="16" y="16" width="328" height="154" rx="10" fill="#F7F6F2" stroke="#E2DFD7" />
+          <text x="30" y="42" font-family="JetBrains Mono, monospace" font-size="9" fill="#5A5A56">BEFORE · UNTOKENIZED QUEUE</text>
+          <line x1="30" y1="62" x2="330" y2="62" stroke="#E2DFD7" />
+          <line x1="30" y1="94" x2="330" y2="94" stroke="#E2DFD7" />
+          <line x1="30" y1="126" x2="330" y2="126" stroke="#E2DFD7" />
+          <text x="30" y="152" font-family="Inter, sans-serif" font-size="8.5" fill="#5A5A56">Mixed fonts · No disabled guard</text>
+        `,
+        launch: `
+          <rect width="360" height="186" fill="#FFFFFF" />
+          <rect x="18" y="18" width="324" height="150" rx="10" fill="#F7F6F2" stroke="#E2DFD7" />
+          <text x="34" y="46" font-family="JetBrains Mono, monospace" font-size="9" fill="#5A5A56">BEFORE · FIXED HERO BOX</text>
+          <rect x="34" y="60" width="292" height="54" rx="4" fill="#FFFFFF" stroke="#D94E28" stroke-dasharray="4 3" />
+          <text x="48" y="90" font-family="Inter, sans-serif" font-size="9" fill="#D94E28">Clipped subhead at 375px · No focus ring</text>
+        `
+      };
+
+      const AFTER_SVG = {
+        transit: document.getElementById('svg-transit').innerHTML,
+        ledger: document.getElementById('svg-ledger').innerHTML,
+        launch: document.getElementById('svg-launch').innerHTML
+      };
+
+      let activeCaseKey = 'transit';
+      let activeState = 'Default';
+
+      const drawer = document.getElementById('case-drawer');
+      const drawerTitle = document.getElementById('drawer-title');
+      const drawerMeta = document.getElementById('drawer-meta');
+      const drawerBody = document.getElementById('drawer-body');
+      const resumeModal = document.getElementById('resume-modal');
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toast-text');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastText.textContent = msg;
+        toast.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2200);
+      }
+
+      /* Detail Lens toggle in Hero */
+      const heroSpecimen = document.getElementById('hero-specimen');
+      const lensCaption = document.getElementById('lens-caption');
+      const lensDescriptions = {
+        off: 'Inspection mode: Off',
+        grid: '8pt grid & 4-col alignment guides',
+        spacing: 'Padding & 44px target rulers',
+        contrast: 'WCAG AA/AAA ratio badges'
+      };
+      document.querySelectorAll('[data-lens-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.getAttribute('data-lens-btn');
+          heroSpecimen.setAttribute('data-lens', mode);
+          document.querySelectorAll('[data-lens-btn]').forEach((b) => {
+            const active = b.getAttribute('data-lens-btn') === mode;
+            b.className = 'px-2 py-0.5 rounded text-[11px] font-mono cursor-pointer ' +
+              (active ? 'bg-ink text-surface' : 'text-muted hover:text-ink');
+          });
+          if (lensCaption) {
+            lensCaption.firstElementChild.textContent = lensDescriptions[mode] || 'Inspection mode: Off';
+          }
+        });
+      });
+
+      /* Before / After toggle on Case Study cards */
+      document.querySelectorAll('[data-ba-toggle]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const key = btn.getAttribute('data-ba-toggle');
+          const mode = btn.getAttribute('data-mode');
+          const svg = document.getElementById('svg-' + key);
+          if (svg && (mode === 'before' ? BEFORE_SVG[key] : AFTER_SVG[key])) {
+            svg.innerHTML = mode === 'before' ? BEFORE_SVG[key] : AFTER_SVG[key];
+          }
+          document.querySelectorAll(`[data-ba-toggle="${key}"]`).forEach((b) => {
+            const active = b.getAttribute('data-mode') === mode;
+            b.className = 'px-2 py-0.5 rounded-md cursor-pointer ' +
+              (active ? 'bg-ink text-surface' : 'text-muted hover:text-ink');
+          });
+        });
+      });
+
+      function previewButtonClass(state) {
+        if (state === 'Disabled') return 'bg-line text-muted border-line cursor-not-allowed';
+        if (state === 'Error') return 'bg-terracotta text-surface border-terracotta';
+        if (state === 'Focus') return 'bg-ink text-surface border-ink ring-2 ring-teal ring-offset-2 ring-offset-surface';
+        if (state === 'Hover') return 'bg-teal text-surface border-teal';
+        return 'bg-ink text-surface border-ink';
+      }
+
+      function renderDrawer() {
+        const d = CASE_STUDIES[activeCaseKey];
+        if (!d) return;
+
+        drawerMeta.textContent = d.meta;
+        drawerTitle.textContent = d.title;
+        const spec = TOKEN_SPECS[activeState] || TOKEN_SPECS.Default;
+
+        drawerBody.innerHTML = `
+          <section class="rounded-xl border border-line bg-surface p-5">
+            <p class="text-xs font-mono uppercase tracking-wider text-teal mb-1">1. Snapshot</p>
+            <p class="text-ink">${d.snapshot}</p>
+          </section>
+          <section class="rounded-xl border border-line bg-surface p-5">
+            <p class="text-xs font-mono uppercase tracking-wider text-terracotta mb-1">2. Problem</p>
+            <p class="text-ink">${d.problem}</p>
+          </section>
+          <section class="rounded-xl border border-line bg-surface p-5">
+            <p class="text-xs font-mono uppercase tracking-wider text-muted mb-2">3. Research &amp; Insights</p>
+            <ul class="list-disc pl-5 space-y-1 text-ink">
+              ${d.insights.map((item) => `<li>${item}</li>`).join('')}
+            </ul>
+          </section>
+          <section class="rounded-xl border border-line bg-surface p-5">
+            <p class="text-xs font-mono uppercase tracking-wider text-muted mb-1">4. Wireframes &amp; Iterations</p>
+            <p class="text-ink">${d.wireframes}</p>
+          </section>
+          <section class="rounded-xl border border-line bg-surface p-5 space-y-4">
+            <div>
+              <p class="text-xs font-mono uppercase tracking-wider text-teal mb-1">5. Design System &amp; State Inspector</p>
+              <p class="text-xs font-mono text-muted">${d.tokens}</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${STATES.map((st) => `
+                <button
+                  type="button"
+                  data-state="${st}"
+                  class="px-2.5 py-1 rounded-lg border text-xs font-mono cursor-pointer ${activeState === st ? 'bg-ink text-surface border-ink' : 'border-line text-muted hover:text-ink'}"
+                >
+                  ${st}
+                </button>
+              `).join('')}
+            </div>
+            <div class="pt-3 border-t border-line flex items-center justify-between gap-4">
+              <div class="text-xs font-mono text-muted space-y-0.5">
+                <div>State: <span class="text-ink">${activeState}</span></div>
+                <div>Radius <span class="text-ink">${spec.radius}</span> · Padding <span class="text-ink">${spec.padding}</span> · <span class="text-teal">${spec.contrast}</span></div>
+              </div>
+              <span class="px-4 py-2 rounded-lg border text-xs font-medium shrink-0 ${previewButtonClass(activeState)}">
+                ${activeState === 'Error' ? 'Retry Action' : 'Continue Flow'}
+              </span>
+            </div>
+          </section>
+          <section class="rounded-xl border border-line bg-surface p-5">
+            <p class="text-xs font-mono uppercase tracking-wider text-muted mb-1">6. Final Solution</p>
+            <p class="text-ink">${d.solution}</p>
+          </section>
+          <section class="rounded-xl border border-line bg-surface p-5">
+            <p class="text-xs font-mono uppercase tracking-wider text-muted mb-1">7. Reflection</p>
+            <p class="text-ink">${d.reflection}</p>
+          </section>
+        `;
+
+        drawerBody.querySelectorAll('[data-state]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeState = btn.getAttribute('data-state');
+            renderDrawer();
+          });
+        });
+      }
+
+      function openCase(key) {
+        if (!CASE_STUDIES[key]) return;
+        activeCaseKey = key;
+        activeState = 'Default';
+        renderDrawer();
+        drawer.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeDrawer() {
+        drawer.classList.remove('is-open');
+        document.body.style.overflow = '';
+      }
+
+      document.querySelectorAll('[data-open-case]').forEach((btn) => {
+        btn.addEventListener('click', () => openCase(btn.getAttribute('data-open-case')));
+      });
+
+      document.getElementById('close-drawer-btn').addEventListener('click', closeDrawer);
+      drawer.addEventListener('click', (e) => {
+        if (e.target === drawer) closeDrawer();
+      });
+
+      function openResume() {
+        resumeModal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeResume() {
+        resumeModal.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+
+      ['nav-resume-btn', 'hero-resume-btn', 'footer-resume-btn'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', openResume);
+      });
+
+      document.getElementById('close-resume-btn').addEventListener('click', closeResume);
+      document.getElementById('print-resume-btn').addEventListener('click', () => window.print());
+      resumeModal.addEventListener('click', (e) => {
+        if (e.target === resumeModal) closeResume();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeDrawer();
+          closeResume();
+        }
+      });
+
+      document.querySelectorAll('[data-copy-email]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const email = btn.getAttribute('data-email') || 'mridul.sikarwar.design@gmail.com';
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = email;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'absolute';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Copied ' + email);
+          } catch (_) {
+            showToast(email);
+          }
+        });
+      });
+
+      const yearEl = document.getElementById('year');
+      if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+    })();
+  </script>
+</body>
+</html>
